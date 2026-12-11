@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KEVIN 物件卡</title>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+  body{margin:0;font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;background:#f4f6f4;color:#1c2b21}
+  .wrap{max-width:420px;margin:0 auto;padding:16px}
+  .card{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.12);text-decoration:none;color:inherit;display:block}
+  .hero{position:relative}
+  .hero img{width:100%;display:block;aspect-ratio:20/13;object-fit:cover}
+  .brand{position:absolute;top:10px;left:10px;background:#0b5a34;color:#fff;font-weight:700;padding:4px 10px;border-radius:6px;font-size:14px}
+  .body{padding:14px 16px 6px}
+  .title{font-size:19px;font-weight:700;line-height:1.35}
+  .sub{color:#5a6b5f;margin-top:4px;font-size:14px}
+  .meta{color:#5a6b5f;margin-top:6px;font-size:14px}
+  .tag{display:inline-block;background:#e7f2ea;color:#0b5a34;border-radius:6px;padding:2px 8px;font-size:13px;margin-top:8px}
+  .more{background:#0b5a34;color:#fff;text-align:center;font-weight:700;padding:13px;margin:14px 16px 16px;border-radius:10px}
+  #share{display:block;width:100%;margin-top:18px;background:#06c755;color:#fff;border:0;border-radius:12px;padding:16px;font-size:18px;font-weight:700}
+  #status{margin-top:12px;font-size:14px;color:#5a6b5f;text-align:center;min-height:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="card" id="card" href="#">
+    <div class="hero"><img id="cover" alt=""><span class="brand">住商</span></div>
+    <div class="body">
+      <div class="title" id="title"></div>
+      <div class="sub" id="subtitle"></div>
+      <div class="meta" id="meta"></div>
+      <span class="tag" id="tag"></span>
+    </div>
+    <div class="more">點我看更多</div>
+  </a>
+  <button id="share">分享給好友</button>
+  <div id="status">載入中…</div>
+</div>
+<script>
+const LIFF_ID = "2013137296-idgA4c0P";
+const CARD = {
+  title: "南崁地標 高樓層百坪商辦",
+  subtitle: "高樓層景觀・優質商辦管理",
+  meta: "商辦｜蘆竹區-南崁",
+  tag: "商辦",
+  image: "cover.jpg",
+  url: "https://www.ibigfun.com/pages/house/0958844059/c61f8e82-a1af-11f1-ae2d-0a84bab091bd?htype=false&tags=Taoyuan%20City,Luzhu%20District,office,price4000,--"
+};
+const $ = id => document.getElementById(id);
+$("title").textContent = CARD.title;
+$("subtitle").textContent = CARD.subtitle;
+$("meta").textContent = CARD.meta;
+$("tag").textContent = CARD.tag;
+$("cover").src = CARD.image;
+$("card").href = CARD.url;
+const imageUrl = new URL(CARD.image, location.href).href;
+
+function flexMessage(){
+  return {
+    type: "flex",
+    altText: CARD.title,
+    contents: {
+      type: "bubble",
+      hero: {
+        type: "image", url: imageUrl, size: "full", aspectRatio: "20:13",
+        aspectMode: "cover", action: {type:"uri", uri: CARD.url}
+      },
+      body: {
+        type: "box", layout: "vertical", spacing: "sm",
+        action: {type:"uri", uri: CARD.url},
+        contents: [
+          {type:"text", text:"住商不動產", size:"xs", color:"#0b5a34", weight:"bold"},
+          {type:"text", text:CARD.title, size:"lg", weight:"bold", wrap:true},
+          {type:"text", text:CARD.subtitle, size:"sm", color:"#5a6b5f", wrap:true},
+          {type:"text", text:CARD.meta, size:"sm", color:"#5a6b5f", wrap:true}
+        ]
+      },
+      footer: {
+        type: "box", layout: "vertical",
+        contents: [{
+          type:"button", style:"primary", color:"#0b5a34", height:"sm",
+          action:{type:"uri", label:"點我看更多", uri:CARD.url}
+        }]
+      }
+    }
+  };
+}
+
+let ready = false;
+liff.init({liffId: LIFF_ID}).then(() => {
+  ready = true;
+  $("status").textContent = "按「分享給好友」，選客戶送出";
+}).catch(err => {
+  $("status").textContent = "LIFF 初始化失敗：" + (err.code||"") + " " + (err.message||err);
+});
+
+$("share").addEventListener("click", async () => {
+  if (!ready) { $("status").textContent = "尚未就緒，請稍候再按"; return; }
+  if (!liff.isApiAvailable("shareTargetPicker")) {
+    $("status").textContent = "此環境不支援分享，請在 LINE 內開啟";
+    return;
+  }
+  try {
+    const res = await liff.shareTargetPicker([flexMessage()]);
+    $("status").textContent = res ? "已送出" : "已取消";
+  } catch (err) {
+    $("status").textContent = "分享失敗：" + (err.code||"") + " " + (err.message||err);
+  }
+});
+</script>
+</body>
+</html>
