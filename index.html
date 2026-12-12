@@ -25,6 +25,7 @@
   .share{flex:1;background:#06c755;color:#fff;border:0;border-radius:12px;padding:14px;font-size:17px;font-weight:700}
   .pick{display:flex;align-items:center;gap:6px;font-size:15px;color:#0b5a34;font-weight:700;white-space:nowrap}
   .pick input{width:22px;height:22px;accent-color:#0b5a34}
+  .order{display:none;background:#c0392b;color:#fff;font-weight:700;border-radius:50%;width:24px;height:24px;line-height:24px;text-align:center;font-size:14px}
   #train{display:block;width:100%;background:#0b5a34;color:#fff;border:0;border-radius:12px;padding:16px;font-size:18px;font-weight:700;margin-top:4px}
   #status{margin-top:12px;font-size:14px;color:#5a6b5f;text-align:center;min-height:20px}
 </style>
@@ -32,7 +33,7 @@
 <body>
 <div class="wrap">
   <h1>KEVIN 物件卡</h1>
-  <div class="hint">單張：按該卡「分享給好友」。火車：勾選多張，再按最下方按鈕一次傳一列。</div>
+  <div class="hint">單張：按該卡「分享給好友」。火車：依想要的順序勾選（紅圈是順序），再按最下方按鈕一次傳一列。</div>
   <div id="list"></div>
   <button id="train">勾選的組成火車，一次傳送</button>
   <div id="status">載入中…</div>
@@ -75,7 +76,7 @@ $("list").innerHTML = CARDS.map((c, i) => `
     </a>
     <div class="actions">
       <button class="share" data-share="${i}">分享給好友</button>
-      <label class="pick"><input type="checkbox" data-pick="${i}">加入火車</label>
+      <label class="pick"><span class="order" data-order="${i}"></span><input type="checkbox" data-pick="${i}">加入火車</label>
     </div>
   </div>`).join("");
 
@@ -133,8 +134,21 @@ async function send(msg){
 document.querySelectorAll("[data-share]").forEach(btn => {
   btn.addEventListener("click", () => send(singleMsg(CARDS[+btn.dataset.share])));
 });
+let pickOrder = [];
+document.querySelectorAll("[data-pick]").forEach(box => {
+  box.addEventListener("change", () => {
+    const i = +box.dataset.pick;
+    pickOrder = pickOrder.filter(x => x !== i);
+    if (box.checked) pickOrder.push(i);
+    document.querySelectorAll("[data-order]").forEach(badge => {
+      const pos = pickOrder.indexOf(+badge.dataset.order);
+      badge.style.display = pos >= 0 ? "inline-block" : "none";
+      badge.textContent = pos >= 0 ? pos + 1 : "";
+    });
+  });
+});
 $("train").addEventListener("click", () => {
-  const picked = [...document.querySelectorAll("[data-pick]:checked")].map(el => CARDS[+el.dataset.pick]);
+  const picked = pickOrder.map(i => CARDS[i]);
   if (picked.length < 2) { $("status").textContent = "火車至少勾選 2 張"; return; }
   if (picked.length > 12) { $("status").textContent = "火車最多 12 張"; return; }
   send(trainMsg(picked));
