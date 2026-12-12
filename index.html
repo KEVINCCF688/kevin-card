@@ -1,11 +1,136 @@
-body{margin:0;font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;background:#f4f6f4;color:#1c2b21} .wrap{max-width:420px;margin:0 auto;padding:16px} h1{font-size:20px;margin:4px 0 2px} .hint{color:#5a6b5f;font-size:14px;margin-bottom:14px} .item{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.12);margin-bottom:18px} .card{text-decoration:none;color:inherit;display:block} .hero{position:relative} .hero img{width:100%;display:block;aspect-ratio:20/13;object-fit:cover} .brand{position:absolute;top:10px;left:10px;background:#0b5a34;color:#fff;font-weight:700;padding:4px 10px;border-radius:6px;font-size:14px} .body{padding:14px 16px 6px} .title{font-size:19px;font-weight:700;line-height:1.35} .sub{color:#5a6b5f;margin-top:4px;font-size:14px} .meta{color:#5a6b5f;margin-top:6px;font-size:14px} .tag{display:inline-block;background:#e7f2ea;color:#0b5a34;border-radius:6px;padding:2px 8px;font-size:13px;margin-top:8px} .more{background:#0b5a34;color:#fff;text-align:center;font-weight:700;padding:13px;margin:14px 16px 16px;border-radius:10px} .actions{display:flex;gap:10px;padding:0 16px 16px;align-items:center} .share{flex:1;background:#06c755;color:#fff;border:0;border-radius:12px;padding:14px;font-size:17px;font-weight:700} .pick{display:flex;align-items:center;gap:6px;font-size:15px;color:#0b5a34;font-weight:700;white-space:nowrap} .pick input{width:22px;height:22px;accent-color:#0b5a34} #train{display:block;width:100%;background:#0b5a34;color:#fff;border:0;border-radius:12px;padding:16px;font-size:18px;font-weight:700;margin-top:4px} #status{margin-top:12px;font-size:14px;color:#5a6b5f;text-align:center;min-height:20px} 
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KEVIN 物件卡</title>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+  body{margin:0;font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;background:#f4f6f4;color:#1c2b21}
+  .wrap{max-width:420px;margin:0 auto;padding:16px}
+  h1{font-size:20px;margin:4px 0 2px}
+  .hint{color:#5a6b5f;font-size:14px;margin-bottom:14px}
+  .item{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.12);margin-bottom:18px}
+  .card{text-decoration:none;color:inherit;display:block}
+  .hero{position:relative}
+  .hero img{width:100%;display:block;aspect-ratio:20/13;object-fit:cover}
+  .brand{position:absolute;top:10px;left:10px;background:#0b5a34;color:#fff;font-weight:700;padding:4px 10px;border-radius:6px;font-size:14px}
+  .body{padding:14px 16px 6px}
+  .title{font-size:19px;font-weight:700;line-height:1.35}
+  .sub{color:#5a6b5f;margin-top:4px;font-size:14px}
+  .meta{color:#5a6b5f;margin-top:6px;font-size:14px}
+  .tag{display:inline-block;background:#e7f2ea;color:#0b5a34;border-radius:6px;padding:2px 8px;font-size:13px;margin-top:8px}
+  .more{background:#0b5a34;color:#fff;text-align:center;font-weight:700;padding:13px;margin:14px 16px 16px;border-radius:10px}
+  .actions{display:flex;gap:10px;padding:0 16px 16px;align-items:center}
+  .share{flex:1;background:#06c755;color:#fff;border:0;border-radius:12px;padding:14px;font-size:17px;font-weight:700}
+  .pick{display:flex;align-items:center;gap:6px;font-size:15px;color:#0b5a34;font-weight:700;white-space:nowrap}
+  .pick input{width:22px;height:22px;accent-color:#0b5a34}
+  #train{display:block;width:100%;background:#0b5a34;color:#fff;border:0;border-radius:12px;padding:16px;font-size:18px;font-weight:700;margin-top:4px}
+  #status{margin-top:12px;font-size:14px;color:#5a6b5f;text-align:center;min-height:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>KEVIN 物件卡</h1>
+  <div class="hint">單張：按該卡「分享給好友」。火車：勾選多張，再按最下方按鈕一次傳一列。</div>
+  <div id="list"></div>
+  <button id="train">勾選的組成火車，一次傳送</button>
+  <div id="status">載入中…</div>
+</div>
+<script>
+const LIFF_ID = "2013137296-idgA4c0P";
+// 每筆物件一張卡，照片用獨立檔名，舊卡永遠不變。新物件往下加一筆。
+const CARDS = [
+  {
+    title: "南崁地標 高樓層百坪商辦",
+    subtitle: "高樓層景觀・優質商辦管理",
+    meta: "商辦｜蘆竹區-南崁",
+    tag: "商辦",
+    image: "cover.jpg",
+    url: "https://www.ibigfun.com/pages/house/0958844059/c61f8e82-a1af-11f1-ae2d-0a84bab091bd?htype=false&tags=Taoyuan%20City,Luzhu%20District,office,price4000,--"
+  }
+];
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-KEVIN 物件卡
+$("list").innerHTML = CARDS.map((c, i) => `
+  <div class="item">
+    <a class="card" href="${esc(c.url)}">
+      <div class="hero"><img src="${esc(c.image)}" alt=""><span class="brand">住商</span></div>
+      <div class="body">
+        <div class="title">${esc(c.title)}</div>
+        <div class="sub">${esc(c.subtitle)}</div>
+        <div class="meta">${esc(c.meta)}</div>
+        <span class="tag">${esc(c.tag)}</span>
+      </div>
+      <div class="more">點我看更多</div>
+    </a>
+    <div class="actions">
+      <button class="share" data-share="${i}">分享給好友</button>
+      <label class="pick"><input type="checkbox" data-pick="${i}">加入火車</label>
+    </div>
+  </div>`).join("");
 
-單張：按該卡「分享給好友」。火車：勾選多張，再按最下方按鈕一次傳一列。
+function bubble(c){
+  return {
+    type: "bubble",
+    hero: {
+      type: "image", url: new URL(c.image, location.href).href, size: "full",
+      aspectRatio: "20:13", aspectMode: "cover", action: {type:"uri", uri: c.url}
+    },
+    body: {
+      type: "box", layout: "vertical", spacing: "sm",
+      action: {type:"uri", uri: c.url},
+      contents: [
+        {type:"text", text:"住商不動產", size:"xs", color:"#0b5a34", weight:"bold"},
+        {type:"text", text:c.title, size:"lg", weight:"bold", wrap:true},
+        {type:"text", text:c.subtitle, size:"sm", color:"#5a6b5f", wrap:true},
+        {type:"text", text:c.meta, size:"sm", color:"#5a6b5f", wrap:true}
+      ]
+    },
+    footer: {
+      type: "box", layout: "vertical",
+      contents: [{
+        type:"button", style:"primary", color:"#0b5a34", height:"sm",
+        action:{type:"uri", label:"點我看更多", uri:c.url}
+      }]
+    }
+  };
+}
+const singleMsg = c => ({type:"flex", altText:c.title, contents:bubble(c)});
+const trainMsg = cs => ({type:"flex", altText:"KEVIN 物件精選", contents:{type:"carousel", contents:cs.map(bubble)}});
 
-勾選的組成火車，一次傳送 
+let ready = false;
+liff.init({liffId: LIFF_ID}).then(() => {
+  ready = true;
+  $("status").textContent = "就緒：選一張單傳，或勾選組成火車";
+}).catch(err => {
+  $("status").textContent = "LIFF 初始化失敗：" + (err.code||"") + " " + (err.message||err);
+});
 
-載入中…
+async function send(msg){
+  if (!ready) { $("status").textContent = "尚未就緒，請稍候再按"; return; }
+  if (!liff.isApiAvailable("shareTargetPicker")) {
+    $("status").textContent = "此環境不支援分享，請在 LINE 內開啟";
+    return;
+  }
+  try {
+    const res = await liff.shareTargetPicker([msg]);
+    $("status").textContent = res ? "已送出" : "已取消";
+  } catch (err) {
+    $("status").textContent = "分享失敗：" + (err.code||"") + " " + (err.message||err);
+  }
+}
 
-const LIFF_ID = "2013137296-idgA4c0P"; // 每筆物件一張卡，照片用獨立檔名，舊卡永遠不變。新物件往下加一筆。 const CARDS = [ { title: "南崁地標 高樓層百坪商辦", subtitle: "高樓層景觀・優質商辦管理", meta: "商辦｜蘆竹區-南崁", tag: "商辦", image: "cover.jpg", url: "https://www.ibigfun.com/pages/house/0958844059/c61f8e82-a1af-11f1-ae2d-0a84bab091bd?htype=false&tags=Taoyuan%20City,Luzhu%20District,office,price4000,--" } ]; const $ = id => document.getElementById(id); const esc = s => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); $("list").innerHTML = CARDS.map((c, i) => ` <div class="item"> <a class="card" href="${esc(c.url)}"> <div class="hero"><img src="${esc(c.image)}" alt=""><span class="brand">住商</span></div> <div class="body"> <div class="title">${esc(c.title)}</div> <div class="sub">${esc(c.subtitle)}</div> <div class="meta">${esc(c.meta)}</div> <span class="tag">${esc(c.tag)}</span> </div> <div class="more">點我看更多</div> </a> <div class="actions"> <button class="share" data-share="${i}">分享給好友</button> <label class="pick"><input type="checkbox" data-pick="${i}">加入火車</label> </div> </div>`).join(""); function bubble(c){ return { type: "bubble", hero: { type: "image", url: new URL(c.image, location.href).href, size: "full", aspectRatio: "20:13", aspectMode: "cover", action: {type:"uri", uri: c.url} }, body: { type: "box", layout: "vertical", spacing: "sm", action: {type:"uri", uri: c.url}, contents: [ {type:"text", text:"住商不動產", size:"xs", color:"#0b5a34", weight:"bold"}, {type:"text", text:c.title, size:"lg", weight:"bold", wrap:true}, {type:"text", text:c.subtitle, size:"sm", color:"#5a6b5f", wrap:true}, {type:"text", text:c.meta, size:"sm", color:"#5a6b5f", wrap:true} ] }, footer: { type: "box", layout: "vertical", contents: [{ type:"button", style:"primary", color:"#0b5a34", height:"sm", action:{type:"uri", label:"點我看更多", uri:c.url} }] } }; } const singleMsg = c => ({type:"flex", altText:c.title, contents:bubble(c)}); const trainMsg = cs => ({type:"flex", altText:"KEVIN 物件精選", contents:{type:"carousel", contents:cs.map(bubble)}}); let ready = false; liff.init({liffId: LIFF_ID}).then(() => { ready = true; $("status").textContent = "就緒：選一張單傳，或勾選組成火車"; }).catch(err => { $("status").textContent = "LIFF 初始化失敗：" + (err.code||"") + " " + (err.message||err); }); async function send(msg){ if (!ready) { $("status").textContent = "尚未就緒，請稍候再按"; return; } if (!liff.isApiAvailable("shareTargetPicker")) { $("status").textContent = "此環境不支援分享，請在 LINE 內開啟"; return; } try { const res = await liff.shareTargetPicker([msg]); $("status").textContent = res ? "已送出" : "已取消"; } catch (err) { $("status").textContent = "分享失敗：" + (err.code||"") + " " + (err.message||err); } } document.querySelectorAll("[data-share]").forEach(btn => { btn.addEventListener("click", () => send(singleMsg(CARDS[+btn.dataset.share]))); }); $("train").addEventListener("click", () => { const picked = [...document.querySelectorAll("[data-pick]:checked")].map(el => CARDS[+el.dataset.pick]); if (picked.length < 2) { $("status").textContent = "火車至少勾選 2 張"; return; } if (picked.length > 12) { $("status").textContent = "火車最多 12 張"; return; } send(trainMsg(picked)); }); 
+document.querySelectorAll("[data-share]").forEach(btn => {
+  btn.addEventListener("click", () => send(singleMsg(CARDS[+btn.dataset.share])));
+});
+$("train").addEventListener("click", () => {
+  const picked = [...document.querySelectorAll("[data-pick]:checked")].map(el => CARDS[+el.dataset.pick]);
+  if (picked.length < 2) { $("status").textContent = "火車至少勾選 2 張"; return; }
+  if (picked.length > 12) { $("status").textContent = "火車最多 12 張"; return; }
+  send(trainMsg(picked));
+});
+</script>
+</body>
+</html>
