@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KEVIN 即時新聞</title>
+<script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+<style>
+  body{margin:0;font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;background:#f4f6f4;color:#1c2b21}
+  .wrap{max-width:420px;margin:0 auto;padding:16px}
+  h1{font-size:20px;margin:4px 0 2px}
+  .hint{color:#5a6b5f;font-size:14px;margin-bottom:14px}
+  .item{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.12);margin-bottom:18px}
+  .card{text-decoration:none;color:inherit;display:block}
+  .hero{position:relative}
+  .hero img{width:100%;display:block;aspect-ratio:4/3;object-fit:cover}
+  .brand{position:absolute;top:10px;left:10px;background:#0b5a34;color:#fff;font-weight:700;padding:4px 10px;border-radius:6px;font-size:14px}
+  .body{padding:14px 16px 6px}
+  .title{font-size:19px;font-weight:700;line-height:1.35}
+  .sub{color:#5a6b5f;margin-top:4px;font-size:14px}
+  .meta{color:#5a6b5f;margin-top:6px;font-size:14px}
+  .tag{display:inline-block;background:#e7f2ea;color:#0b5a34;border-radius:6px;padding:2px 8px;font-size:13px;margin-top:8px}
+  .more{background:#0b5a34;color:#fff;text-align:center;font-weight:700;padding:13px;margin:14px 16px 16px;border-radius:10px}
+  .actions{display:flex;gap:10px;padding:0 16px 16px;align-items:center}
+  .share{flex:1;background:#06c755;color:#fff;border:0;border-radius:12px;padding:14px;font-size:17px;font-weight:700}
+  .pick{display:flex;align-items:center;gap:6px;font-size:15px;color:#0b5a34;font-weight:700;white-space:nowrap}
+  .pick input{width:22px;height:22px;accent-color:#0b5a34}
+  .order{display:none;background:#c0392b;color:#fff;font-weight:700;border-radius:50%;width:24px;height:24px;line-height:24px;text-align:center;font-size:14px}
+  #train{display:block;width:100%;background:#0b5a34;color:#fff;border:0;border-radius:12px;padding:16px;font-size:18px;font-weight:700;margin-top:4px}
+  #status{margin-top:12px;font-size:14px;color:#5a6b5f;text-align:center;min-height:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>即時新聞</h1>
+  <div class="hint">即時新聞已依順序勾好，按最下方按鈕一次傳整列；也可取消勾選或單張分享。</div>
+  <div id="list"></div>
+  <button id="train">傳送整列即時新聞（7張）</button><p style="text-align:center"><a href="index.html" style="color:#0b5a34;font-weight:700">回物件卡總清單</a></p>
+  <div id="status">載入中…</div>
+</div>
+<script>
+const LIFF_ID = "2013137296-idgA4c0P";
+// 每筆物件一張卡，照片用獨立檔名，舊卡永遠不變。新物件往下加一筆。
+const CARDS = [
+  {title:"2027年遺產稅、贈與稅免稅額提高！房子先送子女比較省？專家揭節稅陷阱",subtitle:"即時新聞｜稅務",meta:"即時新聞｜傳承規劃",tag:"稅務",image:"cover36.jpg",url:"https://money.udn.com/money/story/5621/9939824?from=edn_subcatelist_cate"},
+  {title:"花百萬元入手車位卻不能自由轉賣？房仲揭3大車位產權差異",subtitle:"即時新聞｜車位",meta:"即時新聞｜產權",tag:"車位",image:"cover37.jpg",url:"https://www.myhousing.com.tw/p/p07/311549/"},
+  {title:"買房最怕樓上吵不停！樓板15公分也未必隔音好　房仲揭5大看屋重點",subtitle:"即時新聞｜看屋",meta:"即時新聞｜隔音",tag:"看屋",image:"cover38.jpg",url:"https://www.myhousing.com.tw/p/p07/315712/"},
+  {title:"包租代管找誰 僅三成六房東有頭緒 公會提四大解方補信任缺口",subtitle:"即時新聞｜包租代管",meta:"即時新聞｜租賃",tag:"租賃",image:"cover39.jpg",url:"https://money.udn.com/money/story/5621/9955808?from=edn_subcatelist_cate"},
+  {title:"買新屋可能只剩 8 坪能住？30 坪權狀藏陷阱 新屋、中古屋怎麼選？",subtitle:"即時新聞｜公設比",meta:"即時新聞｜買屋",tag:"買屋",image:"cover40.jpg",url:"https://money.udn.com/money/story/5621/9961004?from=edn_subcatelist_cate"},
+  {title:"房租繳給房東不如繳給銀行？房仲試算租買差異　每月支出差近1.8萬元",subtitle:"即時新聞｜租買",meta:"即時新聞｜試算",tag:"租買",image:"cover41.jpg",url:"https://money.udn.com/money/story/5621/9920941?from=edn_subcatelist_cate"},
+  {title:"江晢峰 KEVIN",subtitle:"陪您做對人生與資產的重要決定",meta:"住商不動產｜桃園共好團隊 商仲部",tag:"名片",image:"cover42.jpg",url:"https://www.ibigfun.com/pages/index/0958844059?series=22999412-571e-4406-9b28-f5d5dd8086b0&page=1&sorts=pric"}
+];
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+$("list").innerHTML = CARDS.map((c, i) => `
+  <div class="item">
+    <a class="card" href="${esc(c.url)}">
+      <div class="hero"><img src="${esc(c.image)}" alt=""><span class="brand">住商</span></div>
+      <div class="body">
+        <div class="title">${esc(c.title)}</div>
+        <div class="sub">${esc(c.subtitle)}</div>
+        <div class="meta">${esc(c.meta)}</div>
+        <span class="tag">${esc(c.tag)}</span>
+      </div>
+      <div class="more">點我看更多</div>
+    </a>
+    <div class="actions">
+      <button class="share" data-share="${i}">分享給好友</button>
+      <label class="pick"><span class="order" data-order="${i}"></span><input type="checkbox" data-pick="${i}">加入火車</label>
+    </div>
+  </div>`).join("");
+
+function bubble(c){
+  return {
+    type: "bubble",
+    hero: {
+      type: "image", url: new URL(c.image, location.href).href, size: "full",
+      aspectRatio: "4:3", aspectMode: "cover", action: {type:"uri", uri: c.url}
+    },
+    body: {
+      type: "box", layout: "vertical", spacing: "sm",
+      action: {type:"uri", uri: c.url},
+      contents: [
+        {type:"text", text:"住商不動產", size:"xs", color:"#0b5a34", weight:"bold"},
+        {type:"text", text:c.title, size:"lg", weight:"bold", wrap:true},
+        {type:"text", text:c.subtitle, size:"sm", color:"#5a6b5f", wrap:true},
+        {type:"text", text:c.meta, size:"sm", color:"#5a6b5f", wrap:true}
+      ]
+    },
+    footer: {
+      type: "box", layout: "vertical",
+      contents: [{
+        type:"button", style:"primary", color:"#0b5a34", height:"sm",
+        action:{type:"uri", label:"點我看更多", uri:c.url}
+      }]
+    }
+  };
+}
+const singleMsg = c => ({type:"flex", altText:c.title, contents:bubble(c)});
+const trainMsg = cs => ({type:"flex", altText:"KEVIN 即時新聞", contents:{type:"carousel", contents:cs.map(bubble)}});
+
+let ready = false;
+liff.init({liffId: LIFF_ID}).then(() => {
+  ready = true;
+  $("status").textContent = "就緒：選一張單傳，或勾選組成火車";
+}).catch(err => {
+  $("status").textContent = "LIFF 初始化失敗：" + (err.code||"") + " " + (err.message||err);
+});
+
+async function send(msg){
+  if (!ready) { $("status").textContent = "尚未就緒，請稍候再按"; return; }
+  if (!liff.isApiAvailable("shareTargetPicker")) {
+    $("status").textContent = "此環境不支援分享，請在 LINE 內開啟";
+    return;
+  }
+  try {
+    const res = await liff.shareTargetPicker([msg]);
+    $("status").textContent = res ? "已送出" : "已取消";
+  } catch (err) {
+    $("status").textContent = "分享失敗：" + (err.code||"") + " " + (err.message||err);
+  }
+}
+
+document.querySelectorAll("[data-share]").forEach(btn => {
+  btn.addEventListener("click", () => send(singleMsg(CARDS[+btn.dataset.share])));
+});
+let pickOrder = CARDS.map((_,i)=>i);
+document.querySelectorAll("[data-pick]").forEach((box,i)=>{box.checked=true;const b=document.querySelector(`[data-order="${i}"]`);b.style.display="inline-block";b.textContent=i+1;});
+document.querySelectorAll("[data-pick]").forEach(box => {
+  box.addEventListener("change", () => {
+    const i = +box.dataset.pick;
+    pickOrder = pickOrder.filter(x => x !== i);
+    if (box.checked) pickOrder.push(i);
+    document.querySelectorAll("[data-order]").forEach(badge => {
+      const pos = pickOrder.indexOf(+badge.dataset.order);
+      badge.style.display = pos >= 0 ? "inline-block" : "none";
+      badge.textContent = pos >= 0 ? pos + 1 : "";
+    });
+  });
+});
+$("train").addEventListener("click", () => {
+  const picked = pickOrder.map(i => CARDS[i]);
+  if (picked.length < 2) { $("status").textContent = "火車至少勾選 2 張"; return; }
+  if (picked.length > 12) { $("status").textContent = "火車最多 12 張"; return; }
+  send(trainMsg(picked));
+});
+</script>
+</body>
+</html>
